@@ -1,0 +1,5 @@
+Flask
+selenium
+textblob
+matplotlib
+mysql-connector-python

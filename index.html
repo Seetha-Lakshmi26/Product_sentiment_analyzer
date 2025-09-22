@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Product Sentiment Analyzer</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(to right, #ee9ca7 , #ffdde1);
+      color: #333;
+    }
+
+    h1 {
+      margin-top: 40px;
+      font-size: 2.2rem;
+      color: #222;
+    }
+
+    h2 {
+      margin-top: 20px;
+      color: #444;
+    }
+
+    button {
+      background-color: #003366;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background-color 0.3s ease, transform 0.2s ease;
+      margin-top: 20px;
+    }
+
+    button:hover {
+      background-color: #0055aa;
+      transform: scale(1.05);
+    }
+
+    #chartContainer {
+      width: 500px;
+      margin: 20px auto;
+      padding: 20px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      display: none; /* hidden initially */
+    }
+
+    #chartHeading {
+      display: none; /* hidden initially */
+    }
+
+    ul {
+      text-align: left;
+      display: inline-block;
+      margin-top: 15px;
+      padding: 0;
+      list-style: none;
+      background: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    li {
+      margin-bottom: 8px;
+      line-height: 1.6;
+    }
+
+    canvas {
+      width: 100% !important;
+      height: auto !important;
+    }
+  </style>
+  <script>
+    async function analyzeProduct() {
+      const response = await fetch("/analyze");
+      const data = await response.json();
+
+      document.getElementById("product").innerText = "Product: " + data.product;
+
+      let reviewList = "";
+      data.reviews.forEach(r => {
+        reviewList += `<li>${r.review} - <b>${r.sentiment}</b></li>`;
+      });
+      document.getElementById("reviews").innerHTML = reviewList;
+
+      // Show chart heading and container after button click
+      document.getElementById("chartHeading").style.display = "block";
+      document.getElementById("chartContainer").style.display = "block";
+
+      const sentimentOrder = ["Positive", "Negative", "Neutral"];
+      const sentimentColors = ["green", "red", "gray"];
+      const values = sentimentOrder.map(label => data.summary[label]);
+
+      const ctx = document.getElementById("sentimentChart").getContext("2d");
+      new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: sentimentOrder,
+          datasets: [{
+            label: "Review Sentiments",
+            data: values,
+            backgroundColor: sentimentColors
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+    }
+  </script>
+</head>
+<body>
+  <h1>Product Sentiment Analyzer</h1>
+  <button onclick="analyzeProduct()">Analyze Product</button>
+  <h2 id="product"></h2>
+  <ul id="reviews"></ul>
+  <h2 id="chartHeading">Sentiment Chart</h2>
+  <div id="chartContainer">
+    <canvas id="sentimentChart"></canvas>
+  </div>
+</body>
+</html>
